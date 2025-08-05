@@ -91,6 +91,9 @@
                 attributeFilter: ['value']
             });
         }
+        
+        // Periodic check every 1000ms to ensure alerts are properly shown/hidden
+        setInterval(checkPromoAlerts, 1000);
     });
     // ========== END: Promotional Alert Script ==========
     </script>
