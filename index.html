@@ -400,6 +400,43 @@
     <!-- ko template: getTemplate() --><!-- /ko -->
     
 <script>window.giftOptionsConfig = {"giftMessage":{"itemLevel":{"24428389":{"is_available":false},"24428761":{"is_available":false},"24428770":{"is_available":false},"24428782":{"is_available":false},"24428785":{"is_available":false}}},"isItemLevelGiftOptionsEnabled":false,"priceFormat":{"pattern":"$\u00a0%s","precision":2,"requiredPrecision":2,"decimalSymbol":",","groupSymbol":".","groupLength":3,"integerRequired":false,"cutZero":false,"cutDecimals":false,"supDecimals":false},"storeCode":"default","isCustomerLoggedIn":false,"formKey":"KJ05zxXUqHwxuXAX","baseUrl":"https:\/\/www.centraloeste.com.ar\/","giftWrapping":{"canDisplayGiftWrapping":false,"designCollectionCount":0,"allowForOrder":false,"allowForItems":false,"giftWrappingAvailable":false,"spacerSrc":"https:\/\/www.centraloeste.com.ar\/static\/version1753973460\/frontend\/Centraloeste\/default\/es_AR\/images\/spacer.gif","displayWrappingBothPrices":false,"displayCardBothPrices":false,"displayGiftWrappingInclTaxPrice":false,"displayCardInclTaxPrice":false,"designsInfo":[],"itemsInfo":{"24428389":{"is_available":false},"24428761":{"is_available":false},"24428770":{"is_available":false},"24428782":{"is_available":false},"24428785":{"is_available":false}},"isAllowPrintedCard":false,"isAllowGiftReceipt":false,"cardInfo":[],"appliedWrapping":[],"appliedPrintedCard":null,"appliedGiftReceipt":null},"quoteId":"2Xc2u35etAd8Q5C9ZlxsSps9nfQyx0QL"}</script></div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check each cart item for promotional labels
+            const cartItems = document.querySelectorAll('#shopping-cart-table .cart.item.item-info');
+            
+            cartItems.forEach(function(item) {
+                const labelTexts = item.querySelectorAll('.label-text');
+                const qtyInput = item.querySelector('.input-text.qty');
+                const productDetails = item.querySelector('.product-item-details');
+                
+                if (!qtyInput || !productDetails) return;
+                
+                const quantity = parseInt(qtyInput.value) || 0;
+                
+                // Check if quantity is 1 and if any label matches promotional patterns
+                if (quantity === 1) {
+                    labelTexts.forEach(function(labelElement) {
+                        const labelText = labelElement.textContent.trim();
+                        
+                        // Check if label matches promotional patterns
+                        const promoPatterns = /^(2x1|2da50|2da60|2da70|2da80|3x2|4x3|5x4)$/i;
+                        
+                        if (promoPatterns.test(labelText)) {
+                            // Check if alert doesn't already exist
+                            if (!productDetails.querySelector('.promo-alert')) {
+                                const alertDiv = document.createElement('div');
+                                alertDiv.className = 'promo-alert';
+                                alertDiv.style.cssText = 'color: #ff6b35; font-weight: bold; margin-top: 8px; font-size: 12px;';
+                                alertDiv.textContent = 'Te faltan unidades para completar la promo.';
+                                productDetails.appendChild(alertDiv);
+                            }
+                        }
+                    });
+                }
+            });
+        });
+    </script>
 </div>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
