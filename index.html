@@ -4,6 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Página en Blanco</title>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function checkPromoAlerts() {
+            const cartItems = document.querySelectorAll('#shopping-cart-table .cart.item.item-info');
+            
+            cartItems.forEach(function(item) {
+                // Remove existing promo alerts
+                const existingAlert = item.querySelector('.promo-alert');
+                if (existingAlert) {
+                    existingAlert.remove();
+                }
+                
+                // Find label text elements
+                const labelTexts = item.querySelectorAll('.label-text');
+                const qtyInput = item.querySelector('.input-text.qty');
+                
+                if (!qtyInput) return;
+                
+                const currentQty = parseInt(qtyInput.value) || 0;
+                let hasPromo = false;
+                
+                // Check for promotional patterns
+                labelTexts.forEach(function(labelText) {
+                    const text = labelText.textContent.trim();
+                    const promoPatterns = /^(2x1|2da50|2da60|2da70|2da80|3x2|4x3|5x4)$/i;
+                    
+                    if (promoPatterns.test(text)) {
+                        hasPromo = true;
+                        
+                        // Extract required quantity from promo text
+                        let requiredQty = 1;
+                        if (text.match(/2x1/i)) requiredQty = 2;
+                        else if (text.match(/3x2/i)) requiredQty = 3;
+                        else if (text.match(/4x3/i)) requiredQty = 4;
+                        else if (text.match(/5x4/i)) requiredQty = 5;
+                        else if (text.match(/2da\d+/i)) requiredQty = 2;
+                        
+                        // Show alert if current quantity is less than required
+                        if (currentQty < requiredQty) {
+                            const productDetails = item.querySelector('.product-item-details-container');
+                            if (productDetails) {
+                                const alert = document.createElement('div');
+                                alert.className = 'promo-alert';
+                                alert.style.cssText = 'background-color: #fff3cd; border: 1px solid #ffeaa7; color: #856404; padding: 8px; margin-top: 8px; border-radius: 4px; font-size: 12px;';
+                                alert.textContent = 'Te faltan unidades para completar la promo.';
+                                productDetails.appendChild(alert);
+                            }
+                        }
+                    }
+                });
+            });
+        }
+        
+        // Initial check
+        checkPromoAlerts();
+        
+        // Monitor quantity changes
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('qty')) {
+                setTimeout(checkPromoAlerts, 100);
+            }
+        });
+        
+        // Monitor DOM changes for dynamic content
+        const observer = new MutationObserver(function(mutations) {
+            let shouldCheck = false;
+            mutations.forEach(function(mutation) {
+                if (mutation.type === 'childList' || mutation.type === 'attributes') {
+                    shouldCheck = true;
+                }
+            });
+            if (shouldCheck) {
+                setTimeout(checkPromoAlerts, 100);
+            }
+        });
+        
+        const cartTable = document.getElementById('shopping-cart-table');
+        if (cartTable) {
+            observer.observe(cartTable, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['value']
+            });
+        }
+    });
+    </script>
 </head>
 <body>
     <div class="cart-container" data-gtm-vis-recent-on-screen12151428_166="121" data-gtm-vis-first-on-screen12151428_166="121" data-gtm-vis-total-visible-time12151428_166="100" data-gtm-vis-has-fired12151428_166="1"><form action="https://www.centraloeste.com.ar/checkout/cart/updatePost/" method="post" id="form-validate" class="form form-cart">
@@ -400,45 +487,6 @@
     <!-- ko template: getTemplate() --><!-- /ko -->
     
 <script>window.giftOptionsConfig = {"giftMessage":{"itemLevel":{"24428389":{"is_available":false},"24428761":{"is_available":false},"24428770":{"is_available":false},"24428782":{"is_available":false},"24428785":{"is_available":false}}},"isItemLevelGiftOptionsEnabled":false,"priceFormat":{"pattern":"$\u00a0%s","precision":2,"requiredPrecision":2,"decimalSymbol":",","groupSymbol":".","groupLength":3,"integerRequired":false,"cutZero":false,"cutDecimals":false,"supDecimals":false},"storeCode":"default","isCustomerLoggedIn":false,"formKey":"KJ05zxXUqHwxuXAX","baseUrl":"https:\/\/www.centraloeste.com.ar\/","giftWrapping":{"canDisplayGiftWrapping":false,"designCollectionCount":0,"allowForOrder":false,"allowForItems":false,"giftWrappingAvailable":false,"spacerSrc":"https:\/\/www.centraloeste.com.ar\/static\/version1753973460\/frontend\/Centraloeste\/default\/es_AR\/images\/spacer.gif","displayWrappingBothPrices":false,"displayCardBothPrices":false,"displayGiftWrappingInclTaxPrice":false,"displayCardInclTaxPrice":false,"designsInfo":[],"itemsInfo":{"24428389":{"is_available":false},"24428761":{"is_available":false},"24428770":{"is_available":false},"24428782":{"is_available":false},"24428785":{"is_available":false}},"isAllowPrintedCard":false,"isAllowGiftReceipt":false,"cardInfo":[],"appliedWrapping":[],"appliedPrintedCard":null,"appliedGiftReceipt":null},"quoteId":"2Xc2u35etAd8Q5C9ZlxsSps9nfQyx0QL"}</script></div>
-    <script>
-        // START: Script to check promotional labels and add alerts for incomplete promotions
-        document.addEventListener('DOMContentLoaded', function() {
-            // Check each cart item for promotional labels
-            const cartItems = document.querySelectorAll('#shopping-cart-table .cart.item.item-info');
-            
-            cartItems.forEach(function(item) {
-                const labelTexts = item.querySelectorAll('.label-text');
-                const qtyInput = item.querySelector('.input-text.qty');
-                const productDetails = item.querySelector('.product-item-details');
-                
-                if (!qtyInput || !productDetails) return;
-                
-                const quantity = parseInt(qtyInput.value) || 0;
-                
-                // Check if quantity is 1 and if any label matches promotional patterns
-                if (quantity === 1) {
-                    labelTexts.forEach(function(labelElement) {
-                        const labelText = labelElement.textContent.trim();
-                        
-                        // Check if label matches promotional patterns
-                        const promoPatterns = /^(2x1|2da50|2da60|2da70|2da80|3x2|4x3|5x4)$/i;
-                        
-                        if (promoPatterns.test(labelText)) {
-                            // Check if alert doesn't already exist
-                            if (!productDetails.querySelector('.promo-alert')) {
-                                const alertDiv = document.createElement('div');
-                                alertDiv.className = 'promo-alert';
-                                alertDiv.style.cssText = 'color: #ff6b35; font-weight: bold; margin-top: 8px; font-size: 12px;';
-                                alertDiv.textContent = 'Te faltan unidades para completar la promo.';
-                                productDetails.appendChild(alertDiv);
-                            }
-                        }
-                    });
-                }
-            });
-        });
-        // END: Script to check promotional labels and add alerts for incomplete promotions
-    </script>
 </div>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
