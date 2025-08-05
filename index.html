@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Página en Blanco</title>
     <script>
+    // ========== START: Promotional Alert Script ==========
+    // This script monitors cart items for promotional patterns and displays alerts when quantity requirements are not met
     document.addEventListener('DOMContentLoaded', function() {
         function checkPromoAlerts() {
             const cartItems = document.querySelectorAll('#shopping-cart-table .cart.item.item-info');
@@ -90,6 +92,7 @@
             });
         }
     });
+    // ========== END: Promotional Alert Script ==========
     </script>
 </head>
 <body>
