@@ -12,20 +12,14 @@
             const cartItems = document.querySelectorAll('#shopping-cart-table .cart.item.item-info');
             
             cartItems.forEach(function(item) {
-                // Remove existing promo alerts
-                const existingAlert = item.querySelector('.promo-alert');
-                if (existingAlert) {
-                    existingAlert.remove();
-                }
-                
-                // Find label text elements
                 const labelTexts = item.querySelectorAll('.label-text');
                 const qtyInput = item.querySelector('.input-text.qty');
+                const existingAlert = item.querySelector('.promo-alert');
                 
                 if (!qtyInput) return;
                 
                 const currentQty = parseInt(qtyInput.value) || 0;
-                let hasPromo = false;
+                let shouldShowAlert = false;
                 
                 // Check for promotional patterns
                 labelTexts.forEach(function(labelText) {
@@ -33,8 +27,6 @@
                     const promoPatterns = /^(2x1|2da50|2da60|2da70|2da80|3x2|4x3|5x4)$/i;
                     
                     if (promoPatterns.test(text)) {
-                        hasPromo = true;
-                        
                         // Extract required quantity from promo text
                         let requiredQty = 1;
                         if (text.match(/2x1/i)) requiredQty = 2;
@@ -43,19 +35,29 @@
                         else if (text.match(/5x4/i)) requiredQty = 5;
                         else if (text.match(/2da\d+/i)) requiredQty = 2;
                         
-                        // Show alert if current quantity is less than required
+                        // Check if current quantity is less than required
                         if (currentQty < requiredQty) {
-                            const productDetails = item.querySelector('.product-item-details-container');
-                            if (productDetails) {
-                                const alert = document.createElement('div');
-                                alert.className = 'promo-alert';
-                                alert.style.cssText = 'background-color: #fff3cd; border: 1px solid #ffeaa7; color: #856404; padding: 8px; margin-top: 8px; border-radius: 4px; font-size: 12px;';
-                                alert.textContent = 'Te faltan unidades para completar la promo.';
-                                productDetails.appendChild(alert);
-                            }
+                            shouldShowAlert = true;
                         }
                     }
                 });
+                
+                // Only update DOM if state has changed
+                if (shouldShowAlert && !existingAlert) {
+                    // Need to show alert and it doesn't exist - add it
+                    const productDetails = item.querySelector('.product-item-details-container');
+                    if (productDetails) {
+                        const alert = document.createElement('div');
+                        alert.className = 'promo-alert';
+                        alert.style.cssText = 'background-color: #fff3cd; border: 1px solid #ffeaa7; color: #856404; padding: 8px; margin-top: 8px; border-radius: 4px; font-size: 12px;';
+                        alert.textContent = 'Te faltan unidades para completar la promo.';
+                        productDetails.appendChild(alert);
+                    }
+                } else if (!shouldShowAlert && existingAlert) {
+                    // Don't need alert but it exists - remove it
+                    existingAlert.remove();
+                }
+                // If shouldShowAlert matches existingAlert presence, do nothing
             });
         }
         
