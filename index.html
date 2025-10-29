@@ -24,18 +24,10 @@
                 // Check for promotional patterns
                 labelTexts.forEach(function(labelText) {
                     const text = labelText.textContent.trim();
-                    const promoPatterns = /^(2x1|2da50|2da60|2da70|2da80|3x2|4x3|5x4)$/i;
-                    
+                    // Detect promos like "-80% 2da unidad", "-70% 2da unidad", "-60% 2da unidad", "-50% 2da unidad"
+                    const promoPatterns = /^-?\s*(50|60|70|80)%\s*2da\s+unidad$/i;
                     if (promoPatterns.test(text)) {
-                        // Extract required quantity from promo text
-                        let requiredQty = 1;
-                        if (text.match(/2x1/i)) requiredQty = 2;
-                        else if (text.match(/3x2/i)) requiredQty = 3;
-                        else if (text.match(/4x3/i)) requiredQty = 4;
-                        else if (text.match(/5x4/i)) requiredQty = 5;
-                        else if (text.match(/2da\d+/i)) requiredQty = 2;
-                        
-                        // Check if current quantity is less than required
+                        const requiredQty = 2;
                         if (currentQty < requiredQty) {
                             shouldShowAlert = true;
                         }
